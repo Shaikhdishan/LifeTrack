@@ -1,15 +1,27 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
   const [habit, setHabit] = useState("");
   const [habits, setHabits] = useState([]);
 
+  // Load saved habits from localStorage on first render
+  useEffect(() => {
+    const savedHabits = localStorage.getItem("lifetrack-habits");
+    if (savedHabits) {
+      setHabits(JSON.parse(savedHabits));
+    }
+  }, []);
+
+  // Save habits to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem("lifetrack-habits", JSON.stringify(habits));
+  }, [habits]);
+
   const handleAddHabit = (e) => {
     e.preventDefault();
     if (habit.trim() === "") return;
 
-    // Store each habit as an object with name + completed flag
     setHabits([...habits, { name: habit, completed: false }]);
     setHabit("");
   };
@@ -21,10 +33,15 @@ function App() {
     setHabits(updatedHabits);
   };
 
+  const deleteHabit = (index) => {
+    const updatedHabits = habits.filter((_, i) => i !== index);
+    setHabits(updatedHabits);
+  };
+
   return (
     <div className="App">
       <h1>LifeTrack</h1>
-      <p>Your Simple Habit Tracker</p>
+      <p>Your simple habit tracker</p>
 
       {/* Input form */}
       <form onSubmit={handleAddHabit}>
@@ -42,14 +59,28 @@ function App() {
         {habits.map((h, index) => (
           <li
             key={index}
-            onClick={() => toggleHabit(index)}
             style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
               cursor: "pointer",
               textDecoration: h.completed ? "line-through" : "none",
               color: h.completed ? "gray" : "black"
             }}
           >
-            {h.name}
+            <span onClick={() => toggleHabit(index)}>{h.name}</span>
+            <button
+              onClick={() => deleteHabit(index)}
+              style={{
+                backgroundColor: "red",
+                color: "white",
+                border: "none",
+                padding: "5px 8px",
+                cursor: "pointer"
+              }}
+            >
+              Delete
+            </button>
           </li>
         ))}
       </ul>
